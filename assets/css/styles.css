@@ -62,8 +62,10 @@ h1 > .word {
   transition: opacity 100ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .letter:hover {
   opacity: 0;
+}
 }
 
 .title-word {
@@ -191,8 +193,10 @@ h1 > .word {
   transition: opacity 120ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .main-nav a:hover {
   opacity: 0;
+}
 }
 
 .main-nav a.about-returned {
@@ -545,8 +549,10 @@ h1 > .word {
   transition: transform 140ms steps(2, end), opacity 140ms ease, text-shadow 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .effect-stretch:hover {
   letter-spacing: var(--title-stretch-spacing, 0);
+}
 }
 
 .game-project-section {
@@ -3040,4 +3046,35 @@ a[href]:not(.main-nav a):not(.video-link):not(.project-media-link):not(.artwork-
   .about-copy a[data-link-effect="box"]::before {
     display: none;
   }
+}
+
+/* Keep phone and tablet layouts within their available content width. */
+@media (max-width: 760px) {
+  .subpage h1 { max-width: 100%; }
+  .title-word { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .subpage h1, .band-section-title, .work-group-title { line-height: 1; }
+  .contact-detail, .press-kit-link { min-height: 44px; }
+  .contact-press-layout > *, .project-section, .cv-current-card { min-width: 0; }
+  .press-kit-link { max-width: 100%; overflow-wrap: anywhere; }
+  .about-cv-download { font-size: 16px; line-height: 1.3; }
+  .subpage img, .subpage video, .subpage iframe { max-width: 100%; }
+}
+
+@media (max-width: 600px) {
+  body { overflow-x: visible; }
+  .landing-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .landing-strip-image { aspect-ratio: 2 / 3; }
+  .subpage h1 { font-size: clamp(32px, 10.5vw, 50px); }
+  .work-group-title { font-size: clamp(30px, 9vw, 46px); }
+  .main-nav a { line-height: 1.08; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .landing-strip-image:hover { transform: none; filter: none; object-position: center; }
+  .effect-stretch:hover { letter-spacing: 0; }
+  .letter:hover, .main-nav a:hover { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
 }

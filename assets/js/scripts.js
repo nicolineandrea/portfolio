@@ -1,3 +1,5 @@
+const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
 document.querySelectorAll('h1 .word').forEach(word => {
   const text = word.textContent;
   word.setAttribute('aria-label', text);
@@ -17,6 +19,7 @@ const preloadedHoverSources = new Set();
 
 document.querySelectorAll('img[data-hover-src], img[data-hover-group], img[data-hover-options], img[data-swap-pair]').forEach(image => {
   const originalSource = image.getAttribute('src');
+  const originalSrcset = image.getAttribute('srcset');
   const fixedHoverSource = image.dataset.hoverSrc;
   const hoverGroup = image.dataset.hoverGroup;
   const swapPair = image.dataset.swapPair;
@@ -37,7 +40,7 @@ document.querySelectorAll('img[data-hover-src], img[data-hover-group], img[data-
   const interactionTarget = image.closest('.artwork-item') || image;
 
   [fixedHoverSource, ...randomHoverSources].filter(Boolean).forEach(source => {
-    if (preloadedHoverSources.has(source)) {
+    if (!supportsHover.matches || preloadedHoverSources.has(source)) {
       return;
     }
 
@@ -47,6 +50,7 @@ document.querySelectorAll('img[data-hover-src], img[data-hover-group], img[data-
   });
 
   const showHoverImage = () => {
+    if (!supportsHover.matches) return;
     if (swapPairImages.length === 2) {
       if (swappedImagePairs.has(swapPair)) {
         swapPairImages[0].setAttribute('src', swapPairSources[0]);
@@ -55,6 +59,7 @@ document.querySelectorAll('img[data-hover-src], img[data-hover-group], img[data-
         return;
       }
 
+      swapPairImages.forEach(pairImage => pairImage.removeAttribute('srcset'));
       swapPairImages[0].setAttribute('src', swapPairSources[1]);
       swapPairImages[1].setAttribute('src', swapPairSources[0]);
       swappedImagePairs.add(swapPair);
@@ -69,15 +74,18 @@ document.querySelectorAll('img[data-hover-src], img[data-hover-group], img[data-
       return;
     }
 
+    image.removeAttribute('srcset');
     image.setAttribute('src', hoverSource);
   };
 
   const showOriginalImage = () => {
+    if (!supportsHover.matches) return;
     if (swapPairImages.length === 2) {
       return;
     }
 
     image.setAttribute('src', originalSource);
+    if (originalSrcset) image.setAttribute('srcset', originalSrcset);
   };
 
   interactionTarget.addEventListener('mouseenter', showHoverImage);
@@ -278,6 +286,11 @@ document.querySelectorAll('.work-group-title').forEach(title => {
 });
 
 function syncSiteContentWidth() {
+  if (window.matchMedia('(max-width: 760px)').matches) {
+    document.documentElement.style.setProperty('--site-content-width', '100%');
+    return;
+  }
+
   let meter = document.querySelector('.site-content-width-meter');
 
   if (!meter) {
